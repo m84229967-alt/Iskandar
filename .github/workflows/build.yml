@@ -8,18 +8,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: |
-          unzip -o iskandar-android-project.zip -d project
-          find project -maxdepth 3 -name gradlew
+        run: unzip -o iskandar-android-project.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - name: Build debug APK
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK and CMake
         run: |
-          DIR=$(dirname $(find project -name gradlew | head -1))
-          echo "Project dir: $DIR"
-          cd "$DIR"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build debug APK
+        working-directory: project/iskandar-android
+        run: |
+          gradle wrapper --gradle-version 8.7
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
