@@ -1,33 +1,45 @@
-name: Build APK
+name: Build Iskandar APK
+
 on:
   workflow_dispatch:
   push:
+    branches: [ main ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Unzip project
         run: unzip -o iskandar-android-project.zip -d project
+
+      - name: Clone llama.cpp
+        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp.git project/iskandar-android/app/src/main/cpp/llama.cpp
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - name: Install NDK and CMake
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | $SDKM --licenses > /dev/null || true
           $SDKM "ndk;26.1.10909125" "cmake;3.22.1"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+
       - name: Build debug APK
         working-directory: project/iskandar-android
         run: |
           gradle wrapper --gradle-version 8.9
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
-          name: iskandar-apk
-          path: "**/outputs/apk/debug/*.apk"
+          name: iskandar-debug-apk
+          path: project/iskandar-android/app/build/outputs/apk/debug/*.apk
