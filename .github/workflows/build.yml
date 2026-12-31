@@ -15,7 +15,7 @@ jobs:
         run: unzip -o iskandar-android-project.zip -d project
 
       - name: Clone llama.cpp
-        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp.git project/iskandar-android/app/src/main/cpp/llama.cpp
+        run: git clone --depth 1 --branch b5000 https://github.com/ggml-org/llama.cpp.git project/iskandar-android/app/src/main/cpp/llama.cpp
 
       - uses: actions/setup-java@v4
         with:
